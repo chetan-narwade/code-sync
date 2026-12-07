@@ -14,24 +14,24 @@ const { createTerminalRoutes } = require("./terminal/terminalRoutes");
 const copilotRoutes = require("./routes/copilot.routes");
 
 const app = express();
+const clientOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+	.split(",")
+	.map((origin) => origin.trim())
+	.filter(Boolean);
+const corsOptions = {
+	origin(origin, callback) {
+		callback(null, !origin || clientOrigins.includes(origin));
+	},
+};
 
 app.use(express.json());
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.static(path.join(__dirname, "public"))); // Serve static files
-
-console.log(
-	"Gemini key loaded:",
-	process.env.GEMINI_API_KEY
-		? "YES (" + process.env.GEMINI_API_KEY.slice(0, 6) + "...)"
-		: "NO — undefined",
-);
 
 const server = http.createServer(app);
 
 const io = new Server(server, {
-	cors: {
-		origin: "*",
-	},
+	cors: corsOptions,
 	maxHttpBufferSize: 1e8,
 	pingTimeout: 60000,
 });
@@ -344,12 +344,16 @@ io.on("connection", (socket) => {
 	});
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
+
+app.get("/health", (req, res) => {
+	res.status(200).json({ status: "ok" });
+});
 
 app.get("/", (req, res) => {
 	res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
-server.listen(PORT, () => {
-	console.log(`Listening on port ${PORT}`);
+server.listen(PORT, "0.0.0.0", () => {
+	console.log(`Listening on 0.0.0.0:${PORT}`);
 });

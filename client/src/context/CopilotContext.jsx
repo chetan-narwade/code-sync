@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_BASE_URL } from "@/config";
 
 const CopilotContext = createContext(null);
 
@@ -12,8 +13,6 @@ export const useCopilot = () => {
 	}
 	return context;
 };
-
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
 
 const CopilotContextProvider = ({ children }) => {
 	const [input, setInput] = useState("");

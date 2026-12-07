@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from "reac
 import { toast } from "react-hot-toast";
 import { io } from "socket.io-client";
 import { useAppContext } from "./AppContext";
+import { SOCKET_URL } from "@/config";
 
 const SocketContext = createContext(null);
 
@@ -15,15 +16,13 @@ export const useSocket = () => {
 	return context;
 };
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
-
 const SocketProvider = ({ children }) => {
 	const { users, setUsers, setStatus, setCurrentUser, drawingData, setDrawingData } =
 		useAppContext();
 
 	const socket = useMemo(
 		() =>
-			io(BACKEND_URL, {
+			io(SOCKET_URL, {
 				reconnectionAttempts: 2,
 			}),
 		[],

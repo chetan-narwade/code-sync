@@ -8,6 +8,9 @@
 		"start": "node src/server.js",
 		"build": "node --check src/server.js"
 	},
+	"engines": {
+		"node": ">=18"
+	},
 	"keywords": [],
 	"author": "",
 	"license": "ISC",

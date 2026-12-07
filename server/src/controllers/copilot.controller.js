@@ -1,7 +1,5 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
 const SYSTEM_INSTRUCTION = `
 You are an expert software engineer acting as a coding copilot.
 Given a user's request, respond with clean, correct, well-formatted code.
@@ -20,6 +18,14 @@ const generateCode = async (req, res) => {
             });
         }
 
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(503).json({
+                success: false,
+                message: "AI Copilot is not configured on this server",
+            });
+        }
+
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
         const model = genAI.getGenerativeModel({
             model: "gemini-3.6-flash",
             systemInstruction: SYSTEM_INSTRUCTION,
