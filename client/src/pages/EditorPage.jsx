@@ -33,6 +33,11 @@ function EditorPage() {
     const [searchParams] = useSearchParams();
 
     useEffect(() => {
+        if (!/^\d{6}$/.test(roomId || "")) {
+            navigate("/", { replace: true });
+            return;
+        }
+
         if (currentUser.username.length > 0) return;
 
         const username =

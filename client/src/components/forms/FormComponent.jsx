@@ -5,7 +5,6 @@ import { USER_STATUS } from "@/types/user";
 import { useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
 import logo from "@/assets/logo.svg";
 
 const FormComponent = () => {
@@ -16,14 +15,16 @@ const FormComponent = () => {
   const navigate = useNavigate();
 
   const createNewRoomId = () => {
-    setCurrentUser({ ...currentUser, roomId: uuidv4() });
+    const roomId = String(Math.floor(Math.random() * 900000) + 100000);
+    setCurrentUser({ ...currentUser, roomId });
     toast.success("Created a new Room Id");
     usernameRef.current?.focus();
   };
 
   const handleInputChanges = (e) => {
     const name = e.target.name;
-    const value = e.target.value;
+    const value =
+      name === "roomId" ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value;
     setCurrentUser({ ...currentUser, [name]: value });
   };
 
@@ -34,8 +35,8 @@ const FormComponent = () => {
     } else if (currentUser.roomId.trim().length === 0) {
       toast.error("Enter a room id");
       return false;
-    } else if (currentUser.roomId.trim().length < 5) {
-      toast.error("ROOM Id must be at least 5 characters long");
+    } else if (!/^\d{6}$/.test(currentUser.roomId.trim())) {
+      toast.error("Room ID must be exactly 6 digits");
       return false;
     } else if (currentUser.username.trim().length < 3) {
       toast.error("Username must be at least 3 characters long");
@@ -101,7 +102,11 @@ const FormComponent = () => {
         <input
           type="text"
           name="roomId"
-          placeholder="Room Id"
+          placeholder="6-digit Room ID"
+          inputMode="numeric"
+          pattern="[0-9]{6}"
+          maxLength={6}
+          autoComplete="off"
           className="w-full rounded-md border border-gray-500 bg-darkHover px-3 py-3 focus:outline-none"
           onChange={handleInputChanges}
           value={currentUser.roomId}
@@ -126,7 +131,7 @@ const FormComponent = () => {
         className="cursor-pointer select-none underline"
         onClick={createNewRoomId}
       >
-        Generate Unique Room Id
+        Generate 6-Digit Room Id
       </button>
     </div>
   );
